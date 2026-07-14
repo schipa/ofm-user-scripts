@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         OnlineFussballManager: Transfermarkt – AWP Anzeige
 // @namespace    https://github.com/schipa
-// @version      1.0.2
+// @version      1.1.0
 // @description  Zeigt die AWP und die Differenz zur nächsten Stärke auf dem Transfermarkt an.
 // @author       schipa
 // @match        https://www.onlinefussballmanager.de/transfer/transfermarkt.php*
@@ -15,13 +15,14 @@
 ;(function () {
     'use strict'
 
-    const TABLE_SELECTOR = 'table.content_table2'
+    const CONTAINER_SELECTOR = '#tmResults'
+    const TABLE_SELECTOR = 'table'
 
-    const HEAD_SELECTOR = 'tr:first-child'
-    const ROW_SELECTOR = 'tr:not(:first-child)'
+    const HEAD_SELECTOR = 'thead > tr'
+    const ROW_SELECTOR = 'tbody > tr'
 
-    const CELL_EPTP_SELECTOR = 'td:nth-of-type(6)'
-    const CELL_ST_SELECTOR = 'td:nth-of-type(5)'
+    const CELL_EPTP_SELECTOR = '& > :nth-child(5)'
+    const CELL_ST_SELECTOR = '& > :nth-child(4)'
 
     // prettier-ignore
     const AWP_LOWER_BOUNDS = [
@@ -31,12 +32,19 @@
         34175, 36068, 38000,
     ]
 
-    const COLOR_RED = '#995141'
-    const COLOR_GREEN = '#00980c'
+    const COLOR_RED = '#FF2E03'
+    const COLOR_GREEN = '#479639'
 
-    const table = getResultTable()
-    tamperHead(table)
-    tamperRows(table)
+    const mutationObserver = new MutationObserver(() => {
+        const table = getResultTable()
+        tamperHead(table)
+        tamperRows(table)
+    })
+
+    const container = document.querySelector(CONTAINER_SELECTOR)
+    mutationObserver.observe(container, {
+        childList: true,
+    })
 
     // FUNCTIONS
 
@@ -51,7 +59,7 @@
     }
 
     function getResultTable() {
-        return document.querySelector(TABLE_SELECTOR)
+        return document.querySelector(CONTAINER_SELECTOR).querySelector(TABLE_SELECTOR)
     }
 
     function tamperHead(table) {
@@ -60,9 +68,10 @@
         }
 
         const headCell = table.querySelector(HEAD_SELECTOR).querySelector(CELL_EPTP_SELECTOR)
-        const awpText = headCell.querySelector('& > span').cloneNode()
+        const awpText = document.createElement('span')
         awpText.innerHTML = '<br>AWP'
         headCell.appendChild(awpText)
+        headCell.style.lineHeight = 'normal'
     }
 
     function tamperRows(table) {
@@ -83,10 +92,11 @@
 
         let appendHTML = '<br>'
         appendHTML += `<span class="bold">${format(awp)}</span> `
-        appendHTML += `<span style="color: ${diffColor}; font-size: 9px;">Diff.: ${format(awpDiff)}</span>`
+        appendHTML += `<span style="color: ${diffColor}; font-size: 10px;">Diff.: ${format(awpDiff)}</span>`
 
         const eptpCell = row.querySelector(CELL_EPTP_SELECTOR)
         eptpCell.innerHTML += appendHTML
+        eptpCell.style.lineHeight = 'normal'
     }
 
     function getEpTp(row) {

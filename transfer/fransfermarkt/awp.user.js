@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         OnlineFussballManager: Transfermarkt – AWP Anzeige
 // @namespace    https://github.com/schipa
-// @version      1.1.0
+// @version      1.1.1
 // @description  Zeigt die AWP und die Differenz zur nächsten Stärke auf dem Transfermarkt an.
 // @author       schipa
 // @match        https://www.onlinefussballmanager.de/transfer/transfermarkt.php*
@@ -101,7 +101,8 @@
 
     function getEpTp(row) {
         const cell = row.querySelector(CELL_EPTP_SELECTOR)
-        return cell.textContent.split(/\s*\/\s*/).map((s) => parseInt(s.replace('.', '')))
+        const full = cell.getAttribute('data-full')
+        return full.split(/\s*\/\s*/).map((s) => parseInt(s.replace('.', '')))
     }
 
     function getSt(row) {

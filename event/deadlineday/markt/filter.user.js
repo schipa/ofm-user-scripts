@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         OnlineFussballManager: [Event] Deadline Day – Markt Filter
 // @namespace    https://github.com/schipa
-// @version      1.0.0
+// @version      1.0.1
 // @description  Fügt im Markt eine Filterfunktion hinzu, um uninteressante Spieler abzudunkeln.
 // @author       schipa
 // @match        https://www.onlinefussballmanager.de/event/deadlineday/index.php
@@ -257,6 +257,8 @@
 
         updateTable() {
             const table = document.getElementById('user-script-table')
+
+            table.parentElement.style.display = this.filters.length ? '' : 'none'
 
             let html = ''
             this.filters.forEach((filter, index) => {
